@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINDLINK - One Platform. Infinite Impact.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="logo-brand">
+            <span class="logo-icon">💚</span>
+            <div>
+                <span class="brand-title">KINDLINK</span>
+                <span class="brand-tagline">One Platform. Infinite Impact.</span>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-btn active" data-tab="tab-home">Home</a>
+            <a href="#" class="nav-btn" data-tab="tab-map">NGOs & Map</a>
+            <a href="#" class="nav-btn" data-tab="tab-donate">Donate</a>
+            <a href="#" class="nav-btn" data-tab="tab-post">Volunteer & Post</a>
+            <a href="#" class="nav-btn" data-tab="tab-leaderboard">Leaderboard</a>
+            <a href="#" class="nav-btn" data-tab="tab-profile">Profile</a>
+        </nav>
+        <div class="nav-actions">
+            <div id="user-status-pill" class="user-pill hidden">👤 Samarth (Logged In)</div>
+            <button id="nav-login-btn" class="btn btn-primary btn-small switch-tab" data-target="tab-login">Login / Register</button>
+            <button id="nav-logout-btn" class="btn btn-outline btn-small hidden">Logout</button>
+        </div>
+    </header>
+
+    <main class="content-container">
+
+        <!-- HOME TAB -->
+        <section id="tab-home" class="tab-page active">
+            <div class="hero-section">
+                <div class="hero-text">
+                    <h1>Together We Can Create a <span class="green-accent">Better World 💚</span></h1>
+                    <p>Discover 15+ verified NGOs in Pune for child welfare, blood camps, tree plantations, and emergency food drives.</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary switch-tab" data-target="tab-donate">💚 Donate Now</button>
+                        <button class="btn btn-outline switch-tab" data-target="tab-map">📍 Explore NGO Map</button>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-card"><strong>15</strong><span>Verified Partners</span></div>
+                        <div class="stat-card"><strong>50K+</strong><span>Donors</span></div>
+                        <div class="stat-card"><strong>10K+</strong><span>Volunteers</span></div>
+                        <div class="stat-card"><strong>1M+</strong><span>Lives Impacted</span></div>
+                    </div>
+                </div>
+                <div class="hero-media">
+                    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=800" alt="Children smiling">
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <h2>Featured NGO Partners</h2>
+            <div class="ngo-cards-grid" id="featured-ngos"></div>
+
+            <hr class="divider">
+
+            <h2>🤖 AI Recommendations</h2>
+            <p>Tell us what you want to support and our AI will match you with NGOs.</p>
+            <input type="text" id="ai-query" class="input-field" placeholder="e.g., food for hungry children">
+            <button class="btn btn-primary" id="btn-ai-recommend">Get Recommendations</button>
+            <div class="ngo-cards-grid" id="ai-results" style="margin-top:16px;"></div>
+
+            <hr class="divider">
+
+            <h2>Impact Media Reels & Stories (Scroll One-by-One)</h2>
+            <div class="reels-feed-container" id="reels-feed"></div>
+        </section>
+
+        <!-- NGO MAP & LIST TAB -->
+        <section id="tab-map" class="tab-page">
+            <h2>NGO Map & Activity Heatmap</h2>
+            <p>All 15 registered NGOs plotted across Pune. Click markers to trigger direct support.</p>
+            <div id="leaflet-map"></div>
+
+            <h3 style="margin-top:28px;">List of All 15 Verified NGOs in Pune</h3>
+            <div class="ngo-full-list" id="ngo-full-list"></div>
+        </section>
+
+        <!-- DONATE TAB -->
+        <section id="tab-donate" class="tab-page">
+            <!-- Auth Warning Notice -->
+            <div id="donate-auth-gate" class="auth-gate-box">
+                🔒 <strong>Authentication Required:</strong> Please <a href="#" class="switch-tab link-underline" data-target="tab-login">Login or Register</a> to process payments and earn social impact points.
+            </div>
+
+            <div class="card-container flex-row" id="donate-content-area">
+                <div class="form-side">
+                    <h2>Make a Direct Impact & Donate</h2>
+                    <p>Select an NGO and campaign cause to proceed with payment.</p>
+                    
+                    <label>Select NGO:</label>
+                    <select id="donate-ngo-select" class="input-field"></select>
+
+                    <label>Cause Category:</label>
+                    <select class="input-field">
+                        <option>👧 Children Education & Care</option>
+                        <option>🩸 Blood Camp & Medical Support</option>
+                        <option>🌱 Tree Plantation & Environment</option>
+                        <option>🍲 Food Relief & Ration Support</option>
+                    </select>
+
+                    <label>Donation Amount (₹):</label>
+                    <input type="number" id="donate-amount" class="input-field" value="500">
+
+                    <label>Payment Method:</label>
+                    <select class="input-field">
+                        <option>UPI / GPay / PhonePe</option>
+                        <option>Bank Transfer</option>
+                        <option>Credit / Debit Card</option>
+                    </select>
+
+                    <button class="btn btn-primary full-width" id="btn-process-donate">Proceed & Confirm Donation</button>
+                </div>
+                <div class="info-side" id="ngo-details-panel"></div>
+            </div>
+        </section>
+
+        <!-- VOLUNTEER & POST TAB -->
+        <section id="tab-post" class="tab-page">
+            <!-- Auth Warning Notice -->
+            <div id="post-auth-gate" class="auth-gate-box">
+                🔒 <strong>Authentication Required:</strong> Please <a href="#" class="switch-tab link-underline" data-target="tab-login">Login or Register</a> before uploading media stories or volunteer posts.
+            </div>
+
+            <div class="card-container centered-card" id="post-content-area">
+                <h2>Upload Social Impact Story (Video / Photo)</h2>
+                <p>Attach video or photo evidence linked directly to your social cause description.</p>
+
+                <div class="form-grid">
+                    <div>
+                        <label>Cause Category:</label>
+                        <select id="post-category" class="input-field">
+                            <option>👧 Children Education & Meals</option>
+                            <option>🩸 Blood Donation Camp</option>
+                            <option>🌱 Tree Plantation Drive</option>
+                            <option>🍲 Hunger & Food Relief</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Urgency Level:</label>
+                        <select id="post-urgency" class="input-field">
+                            <option>Medium Urgency</option>
+                            <option>High Urgency</option>
+                            <option>Low Urgency</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label>Location Details:</label>
+                <input type="text" id="post-location" class="input-field" placeholder="e.g., Kothrud, Pune">
+
+                <label>Media Link (Video .mp4 URL or Photo Image URL):</label>
+                <input type="text" id="post-video-url" class="input-field" placeholder="https://www.w3schools.com/html/mov_bbb.mp4 or Image URL">
+
+                <label>Cause Description (Matching Attached Media):</label>
+                <textarea id="post-caption" class="input-field" rows="4" placeholder="Describe the cause, volunteers needed, or impact created..."></textarea>
+
+                <button class="btn btn-primary full-width" id="btn-submit-post">Publish Story & Media</button>
+            </div>
+        </section>
+
+        <!-- LEADERBOARD TAB -->
+        <section id="tab-leaderboard" class="tab-page">
+            <h2>🏆 Top Contributors & Impact Leaderboard</h2>
+            <div class="leaderboard-table-card">
+                <table class="leader-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Contributor</th>
+                            <th>Badge Title</th>
+                            <th>Donations</th>
+                            <th>Hours</th>
+                            <th>Impact Points</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PROFILE TAB -->
+        <section id="tab-profile" class="tab-page">
+            <div id="profile-auth-gate" class="auth-gate-box">
+                🔒 Please <a href="#" class="switch-tab link-underline" data-target="tab-login">Login or Register</a> to access your profile statistics.
+            </div>
+            <div class="profile-card" id="profile-content-area">
+                <div class="avatar">👤</div>
+                <h2 id="profile-user-name">Samarth Vaidya</h2>
+                <span class="badge">🥇 Gold Social Champion</span>
+                <div class="profile-stats">
+                    <p><strong>Impact Score:</strong> 450 Points</p>
+                    <p><strong>Total Donations:</strong> ₹12,500</p>
+                    <p><strong>Volunteer Hours:</strong> 32 hrs</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOGIN / REGISTER TAB -->
+        <section id="tab-login" class="tab-page">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="auth-tab-btn active" id="btn-show-login">Login</button>
+                    <button class="auth-tab-btn" id="btn-show-register">Register</button>
+                </div>
+
+                <form id="form-login" class="auth-form active">
+                    <h3>Welcome Back to KINDLINK</h3>
+                    <label>Email Address:</label>
+                    <input type="email" id="login-email" class="input-field" placeholder="samarth@example.com" required>
+                    <label>Password:</label>
+                    <input type="password" id="login-pass" class="input-field" placeholder="••••••••" required>
+                    <button type="submit" class="btn btn-primary full-width">Login</button>
+                </form>
+
+                <form id="form-register" class="auth-form">
+                    <h3>Create Social Impact Account</h3>
+                    <label>Full Name:</label>
+                    <input type="text" id="reg-name" class="input-field" placeholder="Samarth Vaidya" required>
+                    <label>Email Address:</label>
+                    <input type="email" id="reg-email" class="input-field" placeholder="samarth@example.com" required>
+                    <label>Password:</label>
+                    <input type="password" id="reg-pass" class="input-field" placeholder="••••••••" required>
+                    <button type="submit" class="btn btn-primary full-width">Register Now</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
